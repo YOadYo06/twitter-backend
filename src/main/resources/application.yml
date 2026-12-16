@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: twitter
+  threads:
+    virtual:
+      enabled: true            # Java 21 virtual threads: one cheap thread per request
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/twitter}
+    username: ${DB_USER:twitter}
+    password: ${DB_PASSWORD:twitter}
+    hikari:
+      maximum-pool-size: 20
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 200ms           # fail fast, then fall back to Postgres
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+app:
+  jwt:
+    # Development default. Set JWT_SECRET (32+ characters) anywhere real.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+  snowflake:
+    node-id: ${NODE_ID:1}
+  media:
+    endpoint: ${S3_ENDPOINT:http://localhost:9090}
+    bucket: media
+    access-key: ${S3_ACCESS_KEY:local}
+    secret-key: ${S3_SECRET_KEY:local}
+  search:
+    url: ${OPENSEARCH_URL:http://localhost:9200}
+  timeline:
+    max-entries: 800
+  fanout:
+    celebrity-threshold: 100000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
