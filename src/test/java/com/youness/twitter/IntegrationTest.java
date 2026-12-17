@@ -108,4 +108,11 @@ public abstract class IntegrationTest {
     protected Res delete(String path, TestUser u) {
         return call(HttpMethod.DELETE, path, u.token(), null, Map.of());
     }
+
+    protected TestUser newUser() {
+        String handle = "u" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+        Res res = post("/v1/auth/register", null,
+                Map.of("handle", handle, "email", handle + "@test.dev", "password", "password123"));
+        return new TestUser(res.body().get("userId").asLong(), handle, res.body().get("token").asString());
+    }
 }
